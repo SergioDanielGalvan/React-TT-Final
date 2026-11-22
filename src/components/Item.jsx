@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { FaStar, FaEye, FaChevronRight } from 'react-icons/fa'
+import { FaStar, FaEye, FaChevronRight, FaCartPlus } from 'react-icons/fa'
+import { toast } from 'react-toastify'
 import { formatearPrecio } from '../utils/formato.js'
+import { disponible, enOferta, porcentajeOferta } from '../utils/precios.js'
+import { useCart } from '../hooks/useCart.js'
 import {
   Tarjeta,
   Media,
@@ -15,6 +18,8 @@ import {
   Specs,
   Pie,
   Precio,
+  Oferta,
+  SinStock,
 } from './styled/ProductoCard.styles.js'
 
 /**
@@ -25,11 +30,23 @@ import {
  * izquierdo y deja ver la ficha técnica completa. En computadora se activa
  * al pasar el mouse sobre la foto; en celular, tocando la esquina doblada.
  *
+ * El botón del carrito agrega 1 unidad directo desde la card (respetando
+ * el stock: si ya está todo en el carrito o no hay stock, queda deshabilitado).
+ *
  * Con marcarDestacado, los productos "destacado" llevan una estrella
  * (se usa en el catálogo; en la fila de destacados de Inicio no hace falta).
  */
-function Item({ id, titulo, categoria, precio, imagen, specs = [], destacado = false, marcarDestacado = false }) {
+function Item({ marcarDestacado = false, ...producto }) {
+  const { id, titulo, categoria, precio, imagen, specs = [], destacado = false, stock } = producto
   const [vuelta, setVuelta] = useState(false)
+  const { cart, addToCart } = useCart()
+  const enCarrito = cart.find((item) => item.id === id)?.cantidad ?? 0
+  const quedan = disponible(producto, enCarrito)
+
+  const agregar = () => {
+    addToCart(producto, 1)
+    toast.success(`Agregaste ${titulo} al carrito.`)
+  }
   const conEstrella = marcarDestacado && destacado
 
   return (
@@ -61,6 +78,7 @@ function Item({ id, titulo, categoria, precio, imagen, specs = [], destacado = f
               <FaStar aria-hidden="true" /> Destacado
             </Destacado>
           )}
+          {enOferta(producto) && <Oferta>-{porcentajeOferta(producto)}% OFF</Oferta>}
           <img src={imagen} alt="" loading="lazy" />
         </Hoja>
 
@@ -85,11 +103,33 @@ function Item({ id, titulo, categoria, precio, imagen, specs = [], destacado = f
           ))}
         </Specs>
         <Pie>
-          <Precio>{formatearPrecio(precio)}</Precio>
-          <Link to={`/producto/${id}`} className="btn btn-borde btn-sm">
-            <FaEye className="me-1" aria-hidden="true" />
-            Ver detalle
-          </Link>
+          <div>
+            {enOferta(producto) ? (
+              <Precio>
+                <del>{formatearPrecio(precio)}</del>
+                {formatearPrecio(producto.precioOferta)}
+              </Precio>
+            ) : (
+              <Precio>{formatearPrecio(precio)}</Precio>
+            )}
+            {stock === 0 && <SinStock>Sin stock</SinStock>}
+          </div>
+          <div className="d-flex gap-2">
+            <Link to={`/producto/${id}`} className="btn btn-borde btn-sm">
+              <FaEye className="me-1" aria-hidden="true" />
+              Ver detalle
+            </Link>
+            <button
+              type="button"
+              className="btn btn-acento btn-sm"
+              onClick={agregar}
+              disabled={quedan === 0}
+              aria-label={`Agregar ${titulo} al carrito`}
+              title={stock === 0 ? 'Sin stock' : quedan === 0 ? 'Ya tenés todo el stock en el carrito' : 'Agregar al carrito'}
+            >
+              <FaCartPlus aria-hidden="true" />
+            </button>
+          </div>
         </Pie>
       </Cuerpo>
     </Tarjeta>

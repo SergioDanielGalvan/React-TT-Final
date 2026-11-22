@@ -256,6 +256,7 @@ export const Specs = styled.ul`
 export const Pie = styled.div`
   margin-top: auto;
   display: flex;
+  flex-wrap: wrap; /* en cards angostas los botones bajan sin romper el diseño */
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
@@ -265,4 +266,37 @@ export const Precio = styled.span`
   font-family: 'Chakra Petch', sans-serif;
   font-size: 1.25rem;
   font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+
+  /* precio de lista tachado, arriba del de oferta */
+  del {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--texto-suave);
+  }
+`
+
+export const SinStock = styled.span`
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #f87171;
+`
+
+/* Cinta de oferta: abajo a la izquierda de la foto */
+export const Oferta = styled.span`
+  position: absolute;
+  z-index: 1;
+  left: 10px;
+  bottom: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #fff;
+  background: linear-gradient(135deg, #f43f5e, #db2777);
+  box-shadow: 0 2px 10px rgba(244, 63, 94, 0.45);
 `

@@ -1,4 +1,4 @@
-/** Tarjeta de un integrante del equipo (se usa en el Footer). */
+/** Tarjeta de un integrante del equipo (página Nosotros, datos de Firestore). */
 function TeamCard({ nombre, rol, avatar, github }) {
   return (
     <article className="tarjeta-persona">

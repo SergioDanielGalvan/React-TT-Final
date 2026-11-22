@@ -20,6 +20,9 @@ const FORM_VACIO = {
   titulo: '',
   categoria: CATEGORIAS[0],
   precio: '',
+  stock: '',
+  oferta: false,
+  precioOferta: '',
   specs: '',
   url: '',
   imagenUrl: '',
@@ -32,6 +35,9 @@ function aFormulario(p) {
     titulo: p.titulo,
     categoria: p.categoria,
     precio: String(p.precio),
+    stock: typeof p.stock === 'number' ? String(p.stock) : '',
+    oferta: !!p.oferta,
+    precioOferta: p.precioOferta ? String(p.precioOferta) : '',
     specs: p.specs.join('\n'),
     url: p.url ?? '',
     imagenUrl: p.imagen,
@@ -44,6 +50,16 @@ function validar(form, archivo) {
   if (form.titulo.trim().length < 3) errores.titulo = 'El nombre debe tener al menos 3 caracteres.'
   const precio = Number(form.precio)
   if (!form.precio || Number.isNaN(precio) || precio <= 0) errores.precio = 'Ingresá un precio mayor a 0.'
+  const stock = Number(form.stock)
+  if (form.stock === '' || !Number.isInteger(stock) || stock < 0)
+    errores.stock = 'El stock debe ser un número entero, 0 o mayor.'
+  if (form.oferta) {
+    const oferta = Number(form.precioOferta)
+    if (!form.precioOferta || Number.isNaN(oferta) || oferta <= 0)
+      errores.precioOferta = 'Ingresá el precio de oferta (mayor a 0).'
+    else if (precio > 0 && oferta >= precio)
+      errores.precioOferta = 'El precio de oferta tiene que ser menor al precio de lista.'
+  }
   if (form.specs.split('\n').filter((s) => s.trim()).length === 0)
     errores.specs = 'Cargá al menos una característica.'
   if (form.url && !/^https?:\/\/.+/i.test(form.url.trim()))
@@ -53,7 +69,7 @@ function validar(form, archivo) {
     const e = validarImagen(archivo)
     if (e) errores.imagen = e
   } else if (!form.imagenUrl.trim()) {
-    errores.imagen = 'Subí una imagen o pegá la URL de una.'
+    errores.imagen = 'Pegá la URL de una imagen (web o local) o subí una.'
   } else if (!/^(https?:\/\/|\/)/i.test(form.imagenUrl.trim())) {
     errores.imagen = 'La URL de la imagen debe empezar con http(s):// o /'
   }
@@ -62,8 +78,8 @@ function validar(form, archivo) {
 
 /**
  * Alta (/admin/productos/nuevo) y edición (/admin/productos/editar/:id).
- * La imagen se sube a ImgBB, o se puede pegar la URL de una ya subida
- * (por ejemplo, del álbum de ImgBB).
+ * La imagen es una URL: de la web (https://…/imagen.webp) o local
+ * (/imagenes/…, dentro de public/). Opcionalmente se puede subir a ImgBB.
  */
 function FormularioProducto({ id }) {
   const esEdicion = Boolean(id)
@@ -171,6 +187,9 @@ function FormularioProducto({ id }) {
         titulo: form.titulo.trim(),
         categoria: form.categoria,
         precio: Number(form.precio),
+        stock: Number(form.stock),
+        oferta: form.oferta,
+        precioOferta: form.oferta ? Number(form.precioOferta) : null,
         url: form.url.trim(),
         imagen,
         specs: form.specs.split('\n').map((s) => s.trim()).filter(Boolean),
@@ -228,6 +247,30 @@ function FormularioProducto({ id }) {
             </div>
           </div>
 
+          <div className="row g-3 mb-3 align-items-end">
+            <div className="col-sm-4">
+              <label className="form-label" htmlFor="stock">Stock (unidades)</label>
+              <input id="stock" name="stock" type="number" min="0" step="1"
+                     className={claseCampo('stock')} value={form.stock} onChange={handleChange}
+                     placeholder="10" />
+              <div className="invalid-feedback">{errores.stock}</div>
+            </div>
+            <div className="col-sm-4">
+              <div className="form-check form-switch mb-2">
+                <input id="oferta" name="oferta" type="checkbox" className="form-check-input" role="switch"
+                       checked={form.oferta} onChange={handleChange} />
+                <label className="form-check-label" htmlFor="oferta">En oferta (sale en Inicio)</label>
+              </div>
+            </div>
+            <div className="col-sm-4">
+              <label className="form-label" htmlFor="precioOferta">Precio de oferta (USD)</label>
+              <input id="precioOferta" name="precioOferta" type="number" min="0" step="0.01"
+                     className={claseCampo('precioOferta')} value={form.precioOferta} onChange={handleChange}
+                     disabled={!form.oferta} placeholder={form.precio ? `menor a ${form.precio}` : ''} />
+              <div className="invalid-feedback">{errores.precioOferta}</div>
+            </div>
+          </div>
+
           <div className="mb-3">
             <label className="form-label" htmlFor="specs">Características (una por línea)</label>
             <textarea id="specs" name="specs" rows="4" className={claseCampo('specs')} value={form.specs}
@@ -246,24 +289,25 @@ function FormularioProducto({ id }) {
             <legend className="form-label">Imagen</legend>
             <div className="row g-3 align-items-start">
               <div className="col-md-7">
-                <label className="form-label small" htmlFor="imagen">
-                  Subir a ImgBB (JPG, PNG, WEBP o GIF · máx. {TAMANO_MAXIMO_MB} MB)
+                <label className="form-label small" htmlFor="imagenUrl">
+                  URL de la imagen: de la web (https://…) o local (/imagenes/…)
+                </label>
+                <input id="imagenUrl" name="imagenUrl" className={claseCampo('imagen')}
+                       value={form.imagenUrl} onChange={handleChange} disabled={!!archivo}
+                       placeholder="https://sitio.com/imagen.webp  ó  /imagenes/productos/imagen.jpg" />
+                <div className="invalid-feedback">{errores.imagen}</div>
+
+                <label className="form-label small mt-3" htmlFor="imagen">
+                  …o subila a ImgBB (opcional · JPG, PNG, WEBP o GIF · máx. {TAMANO_MAXIMO_MB} MB)
                 </label>
                 <input id="imagen" type="file" accept="image/*"
-                       className={claseCampo('imagen')} onChange={handleArchivo} disabled={!IMGBB_KEY} />
+                       className={`form-control ${errores.imagen && archivo ? 'is-invalid' : ''}`}
+                       onChange={handleArchivo} disabled={!IMGBB_KEY} />
                 {!IMGBB_KEY && (
                   <p className="small text-warning mt-1 mb-0">
                     Subida deshabilitada: falta <code>VITE_IMGBB_KEY</code>.
                   </p>
                 )}
-
-                <label className="form-label small mt-3" htmlFor="imagenUrl">
-                  …o pegá la URL de una imagen ya subida
-                </label>
-                <input id="imagenUrl" name="imagenUrl" className={claseCampo('imagen')}
-                       value={form.imagenUrl} onChange={handleChange} disabled={!!archivo}
-                       placeholder="https://i.ibb.co/.../imagen.jpg" />
-                <div className="invalid-feedback">{errores.imagen}</div>
               </div>
               <div className="col-md-5">
                 {imagenVista ? (
@@ -279,7 +323,7 @@ function FormularioProducto({ id }) {
             <input id="destacado" name="destacado" type="checkbox" className="form-check-input"
                    checked={form.destacado} onChange={handleChange} />
             <label className="form-check-label" htmlFor="destacado">
-              Mostrar en "Productos destacados" de la portada
+              Marcar como destacado (estrella en el catálogo)
             </label>
           </div>
 

@@ -64,7 +64,9 @@ por el código del sitio). La sesión se mantiene al recargar con `onAuthStateCh
 
 | Colección | Documento | Campos |
 |-----------|-----------|--------|
-| `productos` | ID legible (ej. `gpu-rtx3090ti`) | `titulo`, `categoria`, `precio`, `imagen`, `specs` (array), `url`, `destacado`, `creado` |
+| `productos` | ID legible (ej. `gpu-rtx3090ti`) | `titulo`, `categoria`, `precio`, `stock`, `oferta` (bool), `precioOferta`, `imagen`, `specs` (array), `url`, `destacado`, `creado` |
+| `cupones` | El código (ej. `GAMER10`) | `codigo`, `tipo` (`porcentaje` / `monto` / `categoria`), `valor`, `categoria`, `minimo`, `vence` (`AAAA-MM-DD`), `activo`, `creado` |
+| `equipo` | ID legible (ej. `sergio`) | `nombre`, `rol`, `avatar`, `github`, `orden` |
 | `usuarios` | UID de Authentication | `nombre`, `correo`, `rol` (`cliente` o `admin`), `creado` |
 
 **Reglas de seguridad** (pestaña *Reglas* de Firestore):
@@ -79,7 +81,22 @@ service cloud.firestore {
     }
     match /productos/{id} {
       allow read: if true;
-      allow create, update, delete: if esAdmin();
+      allow create, delete: if esAdmin();
+      // El admin edita todo; un cliente logueado solo puede DESCONTAR stock al comprar.
+      allow update: if esAdmin()
+                    || (request.auth != null
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stock'])
+                        && request.resource.data.stock is int
+                        && request.resource.data.stock >= 0
+                        && request.resource.data.stock < resource.data.stock);
+    }
+    match /cupones/{codigo} {
+      allow get: if true;                        // el carrito valida un código puntual
+      allow list, create, update, delete: if esAdmin();  // nadie más puede ver la lista
+    }
+    match /equipo/{id} {
+      allow read: if true;
+      allow write: if esAdmin();
     }
     match /usuarios/{uid} {
       allow read: if request.auth != null && (request.auth.uid == uid || esAdmin());
@@ -95,6 +112,8 @@ service cloud.firestore {
 ```
 
 - Cualquiera puede **ver** el catálogo; solo un **admin** puede crear, editar o borrar productos.
+- Al comprar, un usuario logueado solo puede **bajar el campo `stock`** de un producto (nunca subirlo ni tocar otro campo).
+- Un cupón se puede **leer por su código** (para validarlo en el carrito), pero solo el admin ve la lista y crea o borra cupones.
 - Nadie puede registrarse como admin ni cambiarse el rol a sí mismo.
 - Un **admin** puede ver todos los usuarios, cambiarles el rol y borrar sus datos (no los propios).
 - Cada usuario puede borrar su propio documento (al eliminar su cuenta desde *Mi perfil*).
@@ -119,10 +138,27 @@ Por eso:
 - Cada usuario puede borrar su cuenta completa (acceso + datos + carrito) en **Mi perfil → Eliminar mi cuenta**.
 - Un admin puede borrar el acceso en la consola de Firebase → Authentication → Usuarios → ⋮ → Borrar cuenta.
 
-### Carga inicial del catálogo
+### Cupones
 
-En **Gestión → Importar catálogo inicial** se suben a Firestore, en un solo lote (`writeBatch`), los
-13 productos de `public/productos.json`. Desde ahí el catálogo se administra con el CRUD.
+En **Gestión → Cupones** (`/admin/cupones`) el admin **crea** cupones con un formulario validado, los ve en una
+tabla (vigente / vencido) y los **elimina** con confirmación. Hay tres tipos:
+
+| Tipo | Ejemplo | Efecto |
+|------|---------|--------|
+| Porcentaje | `GAMER10` = 10 | 10 % sobre el total del carrito |
+| Monto fijo | `MENOS50` = 50 | US$ 50 menos (nunca más que el total) |
+| Por categoría | `PLACAS15` = 15, Placas Madre | 15 % solo sobre las placas madre del carrito |
+
+Todos admiten **compra mínima** y **fecha de vencimiento** opcionales. El cliente escribe el código en el carrito:
+se valida contra Firestore, se muestra el ahorro en el resumen y se recalcula si cambia el carrito (por ejemplo,
+si deja de llegar a la compra mínima).
+
+### Carga inicial de datos
+
+- **Catálogo:** en **Gestión → Importar catálogo inicial** se suben a Firestore, en un solo lote (`writeBatch`),
+  los 13 productos de `public/productos.json` (con stock y 4 ofertas). Si un producto ya existe, se sobrescribe.
+- **Equipo:** con sesión de admin, la página **Nosotros** muestra el botón *Importar equipo inicial* mientras la
+  colección está vacía (sube `public/equipo.json`).
 
 Las credenciales de prueba (admin y cliente) se entregan aparte; no están en el repositorio.
 
@@ -130,30 +166,39 @@ Las credenciales de prueba (admin y cliente) se entregan aparte; no están en el
 
 ## Funcionalidades y requisitos de la entrega final
 
-| # | Requisito | Dónde está |
-|---|-----------|------------|
-| 1 | **Carrito con Context API** (agregar, eliminar, vaciar) | `src/context/CartProvider.jsx` + hook `useCart`; persistente en `localStorage` |
-| 1 | **Autenticación** con Firebase (login y registro) | `src/context/AuthProvider.jsx`, `pages/Login.jsx`, `pages/Registro.jsx` |
-| 1 | **Rutas protegidas** | `components/ProtectedRoute.jsx`: `/checkout` y `/perfil` piden sesión; `/admin/productos` y `/admin/usuarios` piden rol admin (si no, 403) |
-| 2 | **CRUD de usuarios** (admin) | `pages/admin/AdminUsuarios.jsx` + `src/services/usuarios.js`: listado, cambio de rol y baja |
-| 2 | **CRUD de productos** en Firestore | `src/services/productos.js` (getDocs, getDoc, setDoc, updateDoc, deleteDoc, writeBatch) |
-| 2 | Formulario controlado con **validaciones** | `pages/admin/ProductoForm.jsx`: nombre (3+ caracteres), precio > 0, al menos una característica, URL válida, imagen |
-| 2 | **Modal de confirmación** antes de eliminar | `components/ConfirmModal.jsx` (Modal de React-Bootstrap), usado en Gestión y en *Vaciar carrito* |
-| 2 | **Spinners y errores** | `components/Estado.jsx` (Spinner / Alert con *Reintentar*); mensajes de Firestore y Auth traducidos; avisos con React Toastify |
-| 3 | **React-Bootstrap** (grilla y componentes) | `ItemList` con `Row`/`Col` (1-2-3-4 columnas), `Navbar`, `Modal`, `Form`, `Table`, `Pagination`, `Card`, `Spinner`, `Alert` |
-| 3 | **React Icons** en botones | Carrito, editar, eliminar, buscar, login, tema, etc. |
-| 3 | **styled-components** | `components/styled/ProductoCard.styles.js` (card de producto, con variante "destacado") |
-| 3 | **React Helmet** (title y meta por página) | `components/Seo.jsx` con `react-helmet-async`; título dinámico en el detalle de cada producto |
-| 4 | **Búsqueda en tiempo real** | `/productos`: filtra con cada tecla por nombre, categoría o característica (sin importar tildes) |
-| 4 | **Paginador** | `/productos`: 8 productos por página con `Pagination` de React-Bootstrap |
-| 5 | Compatibilidad y limpieza | Build de Vite para navegadores modernos, diseño responsive, código y archivos sin uso eliminados, ESLint sin errores |
+### Requerimiento #1: CRUD de productos, cupones y equipo con Firestore
+
+| Pide | Dónde está |
+|------|------------|
+| **Read en Inicio** con filtro `oferta: true` | `pages/Home.jsx` → `<ItemListContainer soloOfertas />`: la consulta a Firestore usa `where('oferta', '==', true)` |
+| **Read en Productos** (todos) | `/productos` → `ItemListContainer`, con búsqueda en tiempo real y paginador |
+| **Formulario alta / edición** | `pages/admin/ProductoForm.jsx`: imagen por URL web o local (`/imagenes/...`); subir a ImgBB es opcional |
+| **Validaciones** | nombre (3+ caracteres), precio > 0, stock entero ≥ 0, precio de oferta > 0 y menor al de lista, URL válida, imagen. En la compra: **cantidad ≤ stock** (contador limitado y verificación en Firestore con una transacción al confirmar) |
+| **Lista con Editar y Eliminar** | `pages/admin/AdminProductos.jsx` (precio, oferta y stock por producto) |
+| **Delete de productos** | Desde la lista, con modal de confirmación |
+| **Carga y errores** | `components/Estado.jsx` (Spinner / Alert con *Reintentar*), mensajes de Firestore traducidos, avisos con React Toastify |
+| **Cupones: Create y Delete** | `pages/admin/AdminCupones.jsx` + `services/cupones.js`; se aplican en `pages/Cart.jsx` |
+| **Nosotros: Equipo con Read de Firestore** | `pages/Nosotros.jsx` + `services/equipo.js` (colección `equipo`, ordenada por `orden`) |
+
+### Carrito, autenticación e interfaz
+
+| Funcionalidad | Dónde está |
+|---------------|------------|
+| **Carrito con Context API** (agregar, eliminar, vaciar, cupón) | `context/CartProvider.jsx` + hook `useCart`. Se agrega **desde la card** (botón del carrito) o desde el detalle con cantidad; se elimina o vacía en `/carrito`. Un carrito por usuario en `localStorage` |
+| **Autenticación** con Firebase (login y registro) | `context/AuthProvider.jsx`, `pages/Login.jsx`, `pages/Registro.jsx` |
+| **Rutas protegidas** | `components/ProtectedRoute.jsx`: `/checkout` y `/perfil` piden sesión; `/admin/*` pide rol admin (si no, 403) |
+| **Gestión de usuarios** (admin) | `pages/admin/AdminUsuarios.jsx`: listado, cambio de rol y baja |
+| **Modal de confirmación** | `components/ConfirmModal.jsx` (React-Bootstrap): eliminar producto, cupón o usuario, y vaciar carrito |
+| **React-Bootstrap** | `ItemList` con `Row`/`Col`, `Navbar`, `Modal`, `Form`, `Table`, `Pagination`, `Card`, `Spinner`, `Alert` |
+| **React Icons**, **styled-components**, **React Helmet** | Íconos en botones; `components/styled/ProductoCard.styles.js` (card con efecto "pasar la hoja"); `components/Seo.jsx` |
+| Compatibilidad y limpieza | Diseño responsive, código y archivos sin uso eliminados, ESLint sin errores |
 
 Búsqueda, categoría y página quedan en la URL (`/productos?q=rtx&categoria=Tarjetas+de+Video&pagina=2`),
 así se pueden compartir y el botón *Atrás* del navegador funciona.
 
 ### Extras
 
-- **Imágenes con ImgBB:** en el alta/edición se puede subir la imagen a ImgBB o pegar la URL de una ya subida.
+- **Imágenes con ImgBB (opcional):** en el alta/edición, además de pegar una URL, se puede subir la imagen a ImgBB.
 - **Dólar oficial** en la NavBar y precio aproximado en pesos en el detalle ([dolarapi.com](https://dolarapi.com)).
 - **Contacto con Formspree** (`@formspree/react`) y mapa de Google Maps del local.
 - **Modo claro / oscuro** con `data-bs-theme` de Bootstrap.
@@ -166,12 +211,15 @@ así se pueden compartir y el botón *Atrás* del navegador funciona.
 ```
 public/
   productos.json            catálogo inicial (para importar a Firestore)
+  equipo.json               equipo inicial (para importar a Firestore)
   imagenes/                 logos, slider, equipo
 src/
   App.jsx                   rutas
   firebase/config.js        inicialización de Firebase (Auth + Firestore)
   services/productos.js     CRUD de productos en Firestore
   services/usuarios.js      gestión de usuarios (rol y baja)
+  services/cupones.js       cupones (crear, listar, buscar por código, eliminar)
+  services/equipo.js        equipo de la página Nosotros
   context/                  CartContext/CartProvider, AuthContext/AuthProvider
   hooks/                    useCart, useAuth, useProductos, useDolar
   components/
@@ -179,10 +227,10 @@ src/
     styled/                 estilos con styled-components
     Item, ItemList, ItemDetail, ItemCount, CartWidget, ConfirmModal, Estado, Seo, ProtectedRoute, ...
   pages/                    Home, ItemListContainer, ItemDetailContainer, Cart, Checkout,
-                            Login, Registro, Perfil, Contacto, NotFound
-  pages/admin/              AdminProductos (listado), ProductoForm (alta/edición), AdminUsuarios
-  data/                     equipo, reseñas y marcas (JSON)
-  utils/                    formato de precios, imgbb.js (subida de imágenes)
+                            Login, Registro, Perfil, Nosotros, Contacto, NotFound
+  pages/admin/              AdminProductos, ProductoForm, AdminCupones, AdminUsuarios
+  data/                     reseñas y marcas (JSON)
+  utils/                    formato, precios.js (ofertas y cupones), imgbb.js (subida de imágenes)
   styles/index.css          tema Mundo Gaming sobre Bootstrap 5
 ```
 

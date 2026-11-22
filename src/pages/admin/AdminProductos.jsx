@@ -129,6 +129,7 @@ function AdminProductos() {
                   <th scope="col">Producto</th>
                   <th scope="col">Categoría</th>
                   <th scope="col" className="text-end">Precio</th>
+                  <th scope="col" className="text-end">Stock</th>
                   <th scope="col" className="text-end">Acciones</th>
                 </tr>
               </thead>
@@ -151,7 +152,19 @@ function AdminProductos() {
                       </div>
                     </td>
                     <td className="text-suave">{p.categoria}</td>
-                    <td className="text-end">{formatearPrecio(p.precio)}</td>
+                    <td className="text-end">
+                      {p.oferta && p.precioOferta ? (
+                        <>
+                          <del className="text-suave small d-block">{formatearPrecio(p.precio)}</del>
+                          <span className="text-danger fw-semibold">{formatearPrecio(p.precioOferta)}</span>
+                        </>
+                      ) : (
+                        formatearPrecio(p.precio)
+                      )}
+                    </td>
+                    <td className={`text-end ${p.stock === 0 ? 'text-danger fw-semibold' : ''}`}>
+                      {typeof p.stock === 'number' ? p.stock : '—'}
+                    </td>
                     <td className="text-end text-nowrap">
                       <Link
                         to={`/admin/productos/editar/${p.id}`}
@@ -170,7 +183,7 @@ function AdminProductos() {
                 ))}
                 {filtrados.length === 0 && (
                   <tr>
-                    <td colSpan="4" className="text-center text-suave py-4">
+                    <td colSpan="5" className="text-center text-suave py-4">
                       {productos.length === 0
                         ? 'El catálogo está vacío. Usá "Importar catálogo inicial" para cargar los productos.'
                         : 'No hay productos que coincidan con la búsqueda.'}

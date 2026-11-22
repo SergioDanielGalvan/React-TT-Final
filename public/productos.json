@@ -4,6 +4,9 @@
     "titulo": "X570S AORUS MASTER",
     "categoria": "Placas Madre",
     "precio": 260,
+    "stock": 8,
+    "oferta": true,
+    "precioOferta": 229,
     "url": "https://www.aorus.com/es-ar/motherboards/x570s-aorus-master-rev-10/Key-Features",
     "imagen": "https://i.ibb.co/S4rTXr4Z/mother-1.jpg",
     "specs": [
@@ -21,6 +24,8 @@
     "titulo": "Z690 AORUS ELITE AX",
     "categoria": "Placas Madre",
     "precio": 345,
+    "stock": 5,
+    "oferta": false,
     "url": "https://www.gigabyte.com/Motherboard/Z690-AORUS-ELITE-AX-rev-1x",
     "imagen": "https://i.ibb.co/5XMvscKv/mother-2.jpg",
     "specs": [
@@ -37,6 +42,8 @@
     "titulo": "X670E AORUS XTREME",
     "categoria": "Placas Madre",
     "precio": 355,
+    "stock": 3,
+    "oferta": false,
     "url": "https://www.gigabyte.com/Motherboard/X670E-AORUS-XTREME-rev-1x",
     "imagen": "https://i.ibb.co/cXDM49hH/mother-3.jpg",
     "specs": [
@@ -53,6 +60,8 @@
     "titulo": "Z590 AORUS XTREME",
     "categoria": "Placas Madre",
     "precio": 315,
+    "stock": 4,
+    "oferta": false,
     "url": "https://www.gigabyte.com/Motherboard/Z590-AORUS-XTREME-rev-10",
     "imagen": "https://i.ibb.co/1jqdhyH/mother4.jpg",
     "specs": [
@@ -69,6 +78,8 @@
     "titulo": "AORUS GeForce RTX 3090 Ti XTREME WATERFORCE 24G",
     "categoria": "Tarjetas de Video",
     "precio": 2160,
+    "stock": 0,
+    "oferta": false,
     "url": "https://www.gigabyte.com/Graphics-Card/GV-N309TAORUSX-W-24GD/sp",
     "imagen": "https://i.ibb.co/DP7PRn6b/video1.jpg",
     "specs": [
@@ -84,6 +95,8 @@
     "titulo": "AORUS Radeon RX 6950 XT XTREME WATERFORCE WB 16G",
     "categoria": "Tarjetas de Video",
     "precio": 980,
+    "stock": 2,
+    "oferta": false,
     "url": "https://www.gigabyte.com/Graphics-Card/GV-R695XTAORUSX-WB-16GD",
     "imagen": "https://i.ibb.co/xSmWkXX3/video2.jpg",
     "specs": [
@@ -99,6 +112,9 @@
     "titulo": "AORUS GeForce RTX 3080 Ti XTREME WATERFORCE WB 12G",
     "categoria": "Tarjetas de Video",
     "precio": 650,
+    "stock": 6,
+    "oferta": true,
+    "precioOferta": 599,
     "url": "https://www.gigabyte.com/ar/Graphics-Card/GV-N308TAORUSX-WB-12GD/sp",
     "imagen": "https://i.ibb.co/zhfR0LHm/video3.jpg",
     "specs": [
@@ -114,6 +130,9 @@
     "titulo": "AORUS Radeon RX 6800 XT MASTER TYPE C 16G",
     "categoria": "Tarjetas de Video",
     "precio": 870,
+    "stock": 7,
+    "oferta": true,
+    "precioOferta": 799,
     "url": "https://www.gigabyte.com/Graphics-Card/GV-R68XTAORUS-M-16GC",
     "imagen": "https://i.ibb.co/VY463tSP/video4.jpg",
     "specs": [
@@ -130,6 +149,8 @@
     "titulo": "Thermaltake Core P8 Tempered Glass Full Tower",
     "categoria": "Gabinetes",
     "precio": 190,
+    "stock": 4,
+    "oferta": false,
     "url": "https://www.thermaltake.com/core-p8-tempered-glass-full-tower-chassis.html",
     "imagen": "https://i.ibb.co/WvQ0Z3tr/chasis1.jpg",
     "specs": [
@@ -145,6 +166,9 @@
     "titulo": "Thermaltake Core P3 TG Tempered Glass",
     "categoria": "Gabinetes",
     "precio": 420,
+    "stock": 9,
+    "oferta": true,
+    "precioOferta": 379,
     "url": "https://www.thermaltake.com/core-p3-tg.html",
     "imagen": "https://i.ibb.co/xtGzbp2R/chasis2.jpg",
     "specs": [
@@ -161,6 +185,8 @@
     "titulo": "Thermaltake DistroCase 350P Mid Tower",
     "categoria": "Gabinetes",
     "precio": 560,
+    "stock": 3,
+    "oferta": false,
     "url": "https://www.thermaltake.com/distrocasetm-350p-mid-tower-chassis.html",
     "imagen": "https://i.ibb.co/SwzTJGch/chasis6.jpg",
     "specs": [
@@ -176,6 +202,8 @@
     "titulo": "Thermaltake Divider 370 TG Snow ARGB",
     "categoria": "Gabinetes",
     "precio": 130,
+    "stock": 12,
+    "oferta": false,
     "url": "https://www.thermaltake.com/thermaltake-divider-370-tg-snow-argb-mid-tower-chassis.html",
     "imagen": "https://i.ibb.co/qM0FQ0FF/chasis4.jpg",
     "specs": [
@@ -191,6 +219,8 @@
     "titulo": "Thermaltake V200 Tempered Glass Edition",
     "categoria": "Gabinetes",
     "precio": 95,
+    "stock": 15,
+    "oferta": false,
     "url": "https://www.thermaltake.com/v200-tempered-glass-edition.html",
     "imagen": "https://i.ibb.co/0yywB1gp/chasis7.jpg",
     "specs": [

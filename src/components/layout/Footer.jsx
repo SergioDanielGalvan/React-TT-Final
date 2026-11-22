@@ -1,6 +1,4 @@
 import { Link } from 'react-router-dom'
-import TeamCard from './TeamCard.jsx'
-import equipo from '../../data/equipo.json'
 
 function Footer() {
   return (
@@ -24,14 +22,22 @@ function Footer() {
             </p>
           </div>
 
-          {/* Tarjetas del equipo */}
-          <div className="col-12 col-lg-8">
-            <h2>Nuestro equipo</h2>
-            <div className="equipo-grid">
-              {equipo.map((persona) => (
-                <TeamCard key={persona.id} {...persona} />
-              ))}
-            </div>
+          {/* Navegación */}
+          <div className="col-6 col-lg-4">
+            <h2>La tienda</h2>
+            <ul className="list-unstyled mb-0 d-grid gap-1">
+              <li><Link to="/productos">Catálogo completo</Link></li>
+              <li><Link to="/">Ofertas</Link></li>
+              <li><Link to="/carrito">Mi carrito</Link></li>
+            </ul>
+          </div>
+          <div className="col-6 col-lg-4">
+            <h2>Mundo Gaming</h2>
+            <ul className="list-unstyled mb-0 d-grid gap-1">
+              <li><Link to="/nosotros">Nosotros · nuestro equipo</Link></li>
+              <li><Link to="/contacto">Contacto y showroom</Link></li>
+              <li><Link to="/perfil">Mi cuenta</Link></li>
+            </ul>
           </div>
         </div>
 
@@ -40,6 +46,7 @@ function Footer() {
           <nav className="d-flex gap-3" aria-label="Enlaces del pie">
             <Link to="/">Inicio</Link>
             <Link to="/productos">Productos</Link>
+            <Link to="/nosotros">Nosotros</Link>
             <Link to="/carrito">Carrito</Link>
             <Link to="/contacto">Contacto</Link>
           </nav>

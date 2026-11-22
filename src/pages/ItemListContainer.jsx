@@ -22,14 +22,15 @@ const normalizar = (texto) =>
  * - En /productos: búsqueda en tiempo real (?q=), filtro por categoría
  *   (?categoria=) y paginador (?pagina=). Todo vive en la URL, así una
  *   búsqueda se puede compartir o volver atrás con el navegador.
- * - En la Home se usa con soloDestacados para la fila de destacados.
+ * - En la Home se usa con soloOfertas: Firestore devuelve solo los
+ *   productos con oferta == true (filtro hecho en la consulta).
  */
-function ItemListContainer({ soloDestacados = false }) {
-  const { productos, cargando, error, recargar } = useProductos()
+function ItemListContainer({ soloOfertas = false }) {
+  const { productos, cargando, error, recargar } = useProductos({ soloOfertas })
   const [params, setParams] = useSearchParams()
 
-  const categoria = soloDestacados ? null : params.get('categoria')
-  const busqueda = soloDestacados ? '' : (params.get('q') ?? '')
+  const categoria = soloOfertas ? null : params.get('categoria')
+  const busqueda = soloOfertas ? '' : (params.get('q') ?? '')
   const paginaPedida = Number(params.get('pagina')) || 1
 
   // Cambia un parámetro de la URL; al buscar o filtrar se vuelve a la página 1.
@@ -43,9 +44,7 @@ function ItemListContainer({ soloDestacados = false }) {
   const categorias = [...new Set(productos.map((p) => p.categoria))]
 
   let visibles = productos
-  if (soloDestacados) {
-    visibles = productos.filter((p) => p.destacado)
-  } else {
+  if (!soloOfertas) {
     if (categoria) visibles = visibles.filter((p) => p.categoria === categoria)
     const termino = normalizar(busqueda.trim())
     if (termino) {
@@ -57,7 +56,7 @@ function ItemListContainer({ soloDestacados = false }) {
 
   const totalPaginas = Math.max(1, Math.ceil(visibles.length / POR_PAGINA))
   const pagina = Math.min(Math.max(1, paginaPedida), totalPaginas)
-  const deLaPagina = soloDestacados ? visibles : visibles.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA)
+  const deLaPagina = soloOfertas ? visibles : visibles.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA)
 
   const irAPagina = (n) => {
     actualizar({ pagina: n > 1 ? String(n) : null })
@@ -65,16 +64,18 @@ function ItemListContainer({ soloDestacados = false }) {
   }
 
   const contenido = cargando ? (
-    <Cargando texto={soloDestacados ? 'Cargando destacados…' : 'Cargando productos…'} />
+    <Cargando texto={soloOfertas ? 'Cargando ofertas…' : 'Cargando productos…'} />
   ) : error ? (
     <ErrorCarga mensaje={error} onReintentar={recargar} />
   ) : (
     <ItemList
       productos={deLaPagina}
-      columnas={soloDestacados ? { xs: 12, sm: 6, lg: 4 } : undefined}
-      marcarDestacados={!soloDestacados}
+      columnas={soloOfertas ? { xs: 12, sm: 6, lg: 3 } : undefined}
+      marcarDestacados={!soloOfertas}
       vacio={
-        productos.length === 0
+        soloOfertas
+          ? 'No hay productos en oferta en este momento.'
+          : productos.length === 0
           ? 'Todavía no hay productos cargados en el catálogo.'
           : `No encontramos productos para "${busqueda}"${categoria ? ` en ${categoria}` : ''}.`
       }
@@ -82,7 +83,7 @@ function ItemListContainer({ soloDestacados = false }) {
   )
 
   // En la Home solo devolvemos la grilla; la sección la arma Home.jsx.
-  if (soloDestacados) return contenido
+  if (soloOfertas) return contenido
 
   return (
     <section className="seccion">

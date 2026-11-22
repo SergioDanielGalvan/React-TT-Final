@@ -12,9 +12,11 @@ import Login from './pages/Login.jsx'
 import Registro from './pages/Registro.jsx'
 import Perfil from './pages/Perfil.jsx'
 import Contacto from './pages/Contacto.jsx'
+import Nosotros from './pages/Nosotros.jsx'
 import AdminProductos from './pages/admin/AdminProductos.jsx'
 import ProductoForm from './pages/admin/ProductoForm.jsx'
 import AdminUsuarios from './pages/admin/AdminUsuarios.jsx'
+import AdminCupones from './pages/admin/AdminCupones.jsx'
 import NotFound from './pages/NotFound.jsx'
 
 function App() {
@@ -29,6 +31,7 @@ function App() {
               <Route path="/productos" element={<ItemListContainer />} />
               <Route path="/producto/:id" element={<ItemDetailContainer />} />
               <Route path="/carrito" element={<Cart />} />
+              <Route path="/nosotros" element={<Nosotros />} />
               <Route path="/contacto" element={<Contacto />} />
               <Route path="/login" element={<Login />} />
               <Route path="/registro" element={<Registro />} />
@@ -82,6 +85,15 @@ function App() {
                 element={
                   <ProtectedRoute soloAdmin>
                     <AdminUsuarios />
+                  </ProtectedRoute>
+                }
+              />
+
+              <Route
+                path="/admin/cupones"
+                element={
+                  <ProtectedRoute soloAdmin>
+                    <AdminCupones />
                   </ProtectedRoute>
                 }
               />

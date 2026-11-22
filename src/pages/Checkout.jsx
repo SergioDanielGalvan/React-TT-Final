@@ -1,25 +1,40 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Alert, Spinner } from 'react-bootstrap'
 import { FaCheckCircle } from 'react-icons/fa'
 import Seo from '../components/Seo.jsx'
 import { useAuth } from '../hooks/useAuth.js'
 import { useCart } from '../hooks/useCart.js'
 import { formatearPrecio } from '../utils/formato.js'
+import { descontarStock } from '../services/productos.js'
 
 /** Ruta protegida: confirma la compra (simulada) del usuario logueado. */
 function Checkout() {
   const { usuario } = useAuth()
-  const { cart, totalPrice, totalQuantity, clearCart } = useCart()
+  const { cart, totalPrice, totalQuantity, clearCart, cupon, descuento, totalFinal } = useCart()
   const [orden, setOrden] = useState(null)
+  const [procesando, setProcesando] = useState(false)
+  const [error, setError] = useState('')
 
-  const confirmar = () => {
-    // Sin backend: generamos un número de orden y vaciamos el carrito.
-    setOrden({
-      numero: `MG-${Date.now().toString().slice(-6)}`,
-      total: totalPrice,
-      unidades: totalQuantity,
-    })
-    clearCart()
+  const confirmar = async () => {
+    setProcesando(true)
+    setError('')
+    try {
+      // Valida cantidad ≤ stock en Firestore y descuenta las unidades.
+      await descontarStock(cart)
+      setOrden({
+        numero: `MG-${Date.now().toString().slice(-6)}`,
+        total: totalFinal,
+        unidades: totalQuantity,
+        cupon: descuento > 0 ? cupon.codigo : null,
+      })
+      clearCart()
+    } catch (err) {
+      console.error(err)
+      setError(err.code ? 'No se pudo confirmar la compra. Revisá tu conexión e intentá de nuevo.' : err.message)
+    } finally {
+      setProcesando(false)
+    }
   }
 
   if (orden) {
@@ -31,6 +46,7 @@ function Checkout() {
             <h1 className="h3">¡Gracias por tu compra, {usuario.nombre}!</h1>
             <p className="text-suave mb-1">
               Orden <strong>{orden.numero}</strong> · {orden.unidades} productos · {formatearPrecio(orden.total)}
+              {orden.cupon && <> · cupón {orden.cupon}</>}
             </p>
             <p className="text-suave">Te enviamos el detalle a {usuario.correo} (simulado).</p>
             <Link to="/productos" className="btn btn-acento">
@@ -76,14 +92,36 @@ function Checkout() {
           ))}
         </ul>
 
+        {descuento > 0 && (
+          <>
+            <p className="d-flex justify-content-between text-suave mb-1">
+              <span>Subtotal</span>
+              <span>{formatearPrecio(totalPrice)}</span>
+            </p>
+            <p className="d-flex justify-content-between text-success mb-2">
+              <span>Cupón {cupon.codigo}</span>
+              <span>−{formatearPrecio(descuento)}</span>
+            </p>
+          </>
+        )}
         <div className="carrito-total mb-4">
           <span>Total</span>
-          <span>{formatearPrecio(totalPrice)}</span>
+          <span>{formatearPrecio(totalFinal)}</span>
         </div>
 
+        {error && (
+          <Alert variant="danger" className="py-2">
+            {error} <Link to="/carrito" className="alert-link">Revisar el carrito</Link>
+          </Alert>
+        )}
+
         <div className="d-flex flex-wrap gap-2">
-          <button className="btn btn-acento" onClick={confirmar}>
-            <FaCheckCircle className="me-2" aria-hidden="true" />
+          <button className="btn btn-acento" onClick={confirmar} disabled={procesando}>
+            {procesando ? (
+              <Spinner size="sm" className="me-2" aria-hidden="true" />
+            ) : (
+              <FaCheckCircle className="me-2" aria-hidden="true" />
+            )}
             Confirmar compra (simulada)
           </button>
           <Link to="/carrito" className="btn btn-borde">

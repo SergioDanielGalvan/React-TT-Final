@@ -501,12 +501,7 @@ a:hover { color: var(--acento-b); }
   font-size: 0.85rem;
 }
 
-/* ---------- Tarjetas del equipo (Footer) ---------- */
-.equipo-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1rem;
-}
+/* ---------- Tarjetas del equipo (Nosotros) ---------- */
 .tarjeta-persona {
   display: flex;
   align-items: center;
@@ -515,6 +510,7 @@ a:hover { color: var(--acento-b); }
   border: 1px solid var(--borde);
   border-radius: 14px;
   padding: 0.85rem;
+  height: 100%;
   transition: border-color 0.2s ease, transform 0.2s ease;
 }
 .tarjeta-persona:hover { border-color: var(--acento-a); transform: translateY(-2px); }
@@ -823,4 +819,12 @@ a:focus-visible, button:focus-visible, .form-control:focus-visible {
   --bs-nav-tabs-link-active-border-color: var(--borde) var(--borde) var(--superficie);
   --bs-nav-link-color: var(--texto-suave);
   --bs-nav-link-hover-color: var(--acento-a);
+}
+
+/* Cupón aplicado en el resumen del carrito */
+.cupon-aplicado {
+  border: 1px dashed var(--acento-a);
+  border-radius: 12px;
+  padding: 0.6rem 0.8rem;
+  background: rgba(34, 211, 238, 0.06);
 }

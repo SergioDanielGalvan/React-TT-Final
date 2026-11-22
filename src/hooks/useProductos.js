@@ -2,10 +2,10 @@ import { useCallback, useEffect, useState } from 'react'
 import { obtenerProductos } from '../services/productos.js'
 
 /**
- * Trae el catálogo desde Firestore.
+ * Trae el catálogo desde Firestore (con { soloOfertas: true }, solo las ofertas).
  * Devuelve { productos, cargando, error, recargar }.
  */
-export function useProductos() {
+export function useProductos({ soloOfertas = false } = {}) {
   const [productos, setProductos] = useState([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState(null)
@@ -14,7 +14,7 @@ export function useProductos() {
   useEffect(() => {
     let activo = true // evita actualizar el estado si el componente se desmontó
 
-    obtenerProductos()
+    obtenerProductos({ soloOfertas })
       .then((lista) => {
         if (!activo) return
         setProductos(lista)
@@ -31,7 +31,7 @@ export function useProductos() {
     return () => {
       activo = false
     }
-  }, [version])
+  }, [version, soloOfertas])
 
   // Vuelve a consultar (después de un alta/baja o al tocar "Reintentar").
   const recargar = useCallback(() => {

@@ -43,12 +43,12 @@ function Home() {
 
       <section className="seccion">
         <div className="container">
-          <span className="seccion__eyebrow">Selección</span>
-          <h2 className="seccion__titulo">Productos destacados</h2>
+          <span className="seccion__eyebrow">Por tiempo limitado</span>
+          <h2 className="seccion__titulo">Productos en oferta</h2>
           <p className="text-suave mb-4">
-            Nuestra elección por categoría: placa madre, placa de video y gabinete.
+            Precios especiales en placas madre, placas de video y gabinetes.
           </p>
-          <ItemListContainer soloDestacados />
+          <ItemListContainer soloOfertas />
         </div>
       </section>
 

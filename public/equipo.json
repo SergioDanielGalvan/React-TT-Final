@@ -1,0 +1,25 @@
+[
+  {
+    "id": "sergio",
+    "nombre": "Sergio Daniel Galván",
+    "rol": "Full Stack Developer",
+    "avatar": "/imagenes/equipo/sergio.png",
+    "github": "https://github.com/SergioDanielGalvan",
+    "orden": 1
+  },
+  {
+    "id": "victor",
+    "nombre": "Victor Álvarez",
+    "rol": "Frontend Specialist",
+    "avatar": "/imagenes/equipo/victor.png",
+    "orden": 2
+  },
+  {
+    "id": "alejandro",
+    "nombre": "Alejandro Rodríguez",
+    "rol": "Software & Logic Developer",
+    "avatar": "/imagenes/equipo/alejandro.png",
+    "github": "https://github.com/alerod88",
+    "orden": 3
+  }
+]

@@ -1,7 +1,18 @@
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { Container, Nav, Navbar, NavDropdown } from 'react-bootstrap'
-import { FaBoxOpen, FaEnvelope, FaHome, FaSignInAlt, FaSignOutAlt, FaTools, FaUserCircle, FaUsers } from 'react-icons/fa'
+import {
+  FaBoxOpen,
+  FaEnvelope,
+  FaHome,
+  FaInfoCircle,
+  FaSignInAlt,
+  FaSignOutAlt,
+  FaTicketAlt,
+  FaTools,
+  FaUserCircle,
+  FaUsers,
+} from 'react-icons/fa'
 import CartWidget from '../CartWidget.jsx'
 import DolarWidget from '../DolarWidget.jsx'
 import ThemeToggle from '../ThemeToggle.jsx'
@@ -10,6 +21,7 @@ import { useAuth } from '../../hooks/useAuth.js'
 const SECCIONES = [
   { to: '/', texto: 'Inicio', icono: FaHome, end: true },
   { to: '/productos', texto: 'Productos', icono: FaBoxOpen },
+  { to: '/nosotros', texto: 'Nosotros', icono: FaInfoCircle },
   { to: '/contacto', texto: 'Contacto', icono: FaEnvelope },
 ]
 
@@ -79,6 +91,9 @@ function NavBar() {
                   <>
                     <NavDropdown.Item as={Link} to="/admin/productos" onClick={cerrar}>
                       <FaTools className="me-2" aria-hidden="true" /> Gestión de productos
+                    </NavDropdown.Item>
+                    <NavDropdown.Item as={Link} to="/admin/cupones" onClick={cerrar}>
+                      <FaTicketAlt className="me-2" aria-hidden="true" /> Gestión de cupones
                     </NavDropdown.Item>
                     <NavDropdown.Item as={Link} to="/admin/usuarios" onClick={cerrar}>
                       <FaUsers className="me-2" aria-hidden="true" /> Gestión de usuarios

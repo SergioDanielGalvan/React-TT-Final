@@ -4,9 +4,12 @@ import {
   doc,
   getDoc,
   getDocs,
+  query,
+  runTransaction,
   serverTimestamp,
   setDoc,
   updateDoc,
+  where,
   writeBatch,
 } from 'firebase/firestore'
 import { db } from '../firebase/config.js'
@@ -50,8 +53,13 @@ export function mensajeFirestore(err, accion = 'completar la operación') {
 
 /* ---------------- R · Read ---------------- */
 
-export async function obtenerProductos() {
-  const snap = await getDocs(productosRef)
+/**
+ * Lee el catálogo. Con soloOfertas = true consulta a Firestore solo los
+ * documentos con el campo oferta == true (filtro hecho por la base).
+ */
+export async function obtenerProductos({ soloOfertas = false } = {}) {
+  const consulta = soloOfertas ? query(productosRef, where('oferta', '==', true)) : productosRef
+  const snap = await getDocs(consulta)
   return snap.docs
     .map(aProducto)
     .sort((a, b) => a.categoria.localeCompare(b.categoria) || a.titulo.localeCompare(b.titulo))
@@ -80,6 +88,34 @@ export async function actualizarProducto(producto) {
 
 export async function eliminarProducto(id) {
   await deleteDoc(doc(db, COLECCION, id))
+}
+
+/**
+ * Compra: descuenta el stock de cada producto en una transacción.
+ * Si algún producto no tiene stock suficiente, no se descuenta nada y
+ * se informa cuál falló (validación cantidad ≤ stock del lado de la base).
+ */
+export async function descontarStock(items) {
+  await runTransaction(db, async (tx) => {
+    const refs = items.map((item) => doc(db, COLECCION, item.id))
+    const snaps = await Promise.all(refs.map((ref) => tx.get(ref)))
+    snaps.forEach((snap, i) => {
+      const item = items[i]
+      if (!snap.exists()) throw new Error(`"${item.titulo}" ya no está disponible.`)
+      const stock = snap.data().stock
+      if (typeof stock === 'number' && stock < item.cantidad) {
+        throw new Error(
+          stock === 0
+            ? `"${item.titulo}" se quedó sin stock.`
+            : `De "${item.titulo}" quedan solo ${stock} unidades.`,
+        )
+      }
+    })
+    snaps.forEach((snap, i) => {
+      const stock = snap.data().stock
+      if (typeof stock === 'number') tx.update(refs[i], { stock: stock - items[i].cantidad })
+    })
+  })
 }
 
 /**
