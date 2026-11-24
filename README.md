@@ -65,7 +65,7 @@ por el código del sitio). La sesión se mantiene al recargar con `onAuthStateCh
 | Colección | Documento | Campos |
 |-----------|-----------|--------|
 | `productos` | ID legible (ej. `gpu-rtx3090ti`) | `titulo`, `categoria`, `precio`, `stock`, `oferta` (bool), `precioOferta`, `imagen`, `specs` (array), `url`, `destacado`, `creado` |
-| `cupones` | El código (ej. `GAMER10`) | `codigo`, `tipo` (`porcentaje` / `monto` / `categoria`), `valor`, `categoria`, `minimo`, `vence` (`AAAA-MM-DD`), `activo`, `creado` |
+| `cupones` | ID automático (`addDoc`) | `codigo`, `tipo` (`porcentaje` / `monto` / `categoria`), `valor`, `categoria`, `minimo`, `vence` (`AAAA-MM-DD`), `activo`, `creado` |
 | `equipo` | ID legible (ej. `sergio`) | `nombre`, `rol`, `avatar`, `github`, `orden` |
 | `usuarios` | UID de Authentication | `nombre`, `correo`, `rol` (`cliente` o `admin`), `creado` |
 
@@ -90,9 +90,9 @@ service cloud.firestore {
                         && request.resource.data.stock >= 0
                         && request.resource.data.stock < resource.data.stock);
     }
-    match /cupones/{codigo} {
-      allow get: if true;                        // el carrito valida un código puntual
-      allow list, create, update, delete: if esAdmin();  // nadie más puede ver la lista
+    match /cupones/{id} {
+      allow read: if true;                        // el carrito busca el cupón por su código
+      allow create, update, delete: if esAdmin();
     }
     match /equipo/{id} {
       allow read: if true;
@@ -113,7 +113,7 @@ service cloud.firestore {
 
 - Cualquiera puede **ver** el catálogo; solo un **admin** puede crear, editar o borrar productos.
 - Al comprar, un usuario logueado solo puede **bajar el campo `stock`** de un producto (nunca subirlo ni tocar otro campo).
-- Un cupón se puede **leer por su código** (para validarlo en el carrito), pero solo el admin ve la lista y crea o borra cupones.
+- Los cupones se pueden **leer** (el carrito valida el código), pero solo el admin los crea o borra.
 - Nadie puede registrarse como admin ni cambiarse el rol a sí mismo.
 - Un **admin** puede ver todos los usuarios, cambiarles el rol y borrar sus datos (no los propios).
 - Cada usuario puede borrar su propio documento (al eliminar su cuenta desde *Mi perfil*).
@@ -140,8 +140,16 @@ Por eso:
 
 ### Cupones
 
-En **Gestión → Cupones** (`/admin/cupones`) el admin **crea** cupones con un formulario validado, los ve en una
-tabla (vigente / vencido) y los **elimina** con confirmación. Hay tres tipos:
+Componente **`GestionCupones.jsx`** en la ruta `/admin/cupones` (link **Cupones** en la NavBar del admin), según
+el ejercicio práctico de la Clase 10:
+
+- **Crear:** formulario con el código y el porcentaje de descuento (más tipo, compra mínima y vencimiento
+  opcionales). Se guarda como documento nuevo en la colección `cupones` con **`addDoc`**.
+- **Ver:** tabla con código, beneficio, mínimo, vencimiento y estado, actualizada **en tiempo real** con
+  `onSnapshot` (si otro admin crea o borra un cupón, aparece al instante).
+- **Eliminar:** botón por cupón, con modal de confirmación, usando **`doc`** + **`deleteDoc`**.
+
+Hay tres tipos:
 
 | Tipo | Ejemplo | Efecto |
 |------|---------|--------|
@@ -177,7 +185,7 @@ Las credenciales de prueba (admin y cliente) se entregan aparte; no están en el
 | **Lista con Editar y Eliminar** | `pages/admin/AdminProductos.jsx` (precio, oferta y stock por producto) |
 | **Delete de productos** | Desde la lista, con modal de confirmación |
 | **Carga y errores** | `components/Estado.jsx` (Spinner / Alert con *Reintentar*), mensajes de Firestore traducidos, avisos con React Toastify |
-| **Cupones: Create y Delete** | `pages/admin/AdminCupones.jsx` + `services/cupones.js`; se aplican en `pages/Cart.jsx` |
+| **Cupones: Create y Delete** (ejercicio Clase 10) | `pages/admin/GestionCupones.jsx` en `/admin/cupones` (link en la NavBar): crea con `addDoc`, borra con `doc` + `deleteDoc` y la lista se actualiza en tiempo real con `onSnapshot`. Se aplican en `pages/Cart.jsx` |
 | **Nosotros: Equipo con Read de Firestore** | `pages/Nosotros.jsx` + `services/equipo.js` (colección `equipo`, ordenada por `orden`) |
 
 ### Carrito, autenticación e interfaz
@@ -228,7 +236,7 @@ src/
     Item, ItemList, ItemDetail, ItemCount, CartWidget, ConfirmModal, Estado, Seo, ProtectedRoute, ...
   pages/                    Home, ItemListContainer, ItemDetailContainer, Cart, Checkout,
                             Login, Registro, Perfil, Nosotros, Contacto, NotFound
-  pages/admin/              AdminProductos, ProductoForm, AdminCupones, AdminUsuarios
+  pages/admin/              AdminProductos, ProductoForm, GestionCupones, AdminUsuarios
   data/                     reseñas y marcas (JSON)
   utils/                    formato, precios.js (ofertas y cupones), imgbb.js (subida de imágenes)
   styles/index.css          tema Mundo Gaming sobre Bootstrap 5

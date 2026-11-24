@@ -6,7 +6,7 @@ import { Cargando, ErrorCarga } from '../../components/Estado.jsx'
 import ConfirmModal from '../../components/ConfirmModal.jsx'
 import AdminTabs from '../../components/AdminTabs.jsx'
 import Seo from '../../components/Seo.jsx'
-import { crearCupon, eliminarCupon, normalizarCodigo, obtenerCupones } from '../../services/cupones.js'
+import { crearCupon, eliminarCupon, escucharCupones, normalizarCodigo } from '../../services/cupones.js'
 import { mensajeFirestore } from '../../services/productos.js'
 import { TIPOS_CUPON, cuponVencido, describirCupon } from '../../utils/precios.js'
 
@@ -30,10 +30,13 @@ function validar(f) {
 }
 
 /**
- * Gestión de cupones (ruta protegida, solo admin):
- * Create (formulario validado), Read (listado) y Delete (con confirmación).
+ * GestionCupones: panel de cupones (ruta /admin/cupones, solo admin).
+ * Ejercicio práctico de la Clase 10:
+ * - Create: formulario con código y porcentaje (más tipo, mínimo y vencimiento) → addDoc.
+ * - Read: lista en tiempo real con onSnapshot (se actualiza sola al crear o borrar).
+ * - Delete: botón por cupón, con confirmación → doc + deleteDoc.
  */
-function AdminCupones() {
+function GestionCupones() {
   const [cupones, setCupones] = useState([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState(null)
@@ -45,25 +48,24 @@ function AdminCupones() {
   const [aEliminar, setAEliminar] = useState(null)
   const [eliminando, setEliminando] = useState(false)
 
+  // Suscripción en tiempo real a la colección "cupones".
   useEffect(() => {
-    let activo = true
-    obtenerCupones()
-      .then((lista) => {
-        if (!activo) return
+    const dejarDeEscuchar = escucharCupones(
+      (lista) => {
         setCupones(lista)
         setError(null)
-      })
-      .catch((err) => {
+        setCargando(false)
+      },
+      (err) => {
         console.error(err)
-        if (activo) setError('No se pudieron cargar los cupones.')
-      })
-      .finally(() => activo && setCargando(false))
-    return () => {
-      activo = false
-    }
+        setError(mensajeFirestore(err, 'ver los cupones'))
+        setCargando(false)
+      },
+    )
+    return dejarDeEscuchar // al salir de la página se corta la suscripción
   }, [version])
 
-  const recargar = () => {
+  const reintentar = () => {
     setCargando(true)
     setVersion((v) => v + 1)
   }
@@ -92,12 +94,14 @@ function AdminCupones() {
       }
       await crearCupon(cupon)
       toast.success(`Cupón ${normalizarCodigo(form.codigo)} creado: ${describirCupon(cupon)}.`)
-      setForm(VACIO)
-      recargar()
+      setForm(VACIO) // la lista se actualiza sola (onSnapshot)
     } catch (err) {
-      console.error(err)
-      if (err.duplicado) setErrores({ codigo: err.message })
-      else toast.error(mensajeFirestore(err, 'crear el cupón'))
+      if (err.duplicado) {
+        setErrores({ codigo: err.message }) // error de validación, no de la base
+      } else {
+        console.error(err)
+        toast.error(mensajeFirestore(err, 'crear el cupón'))
+      }
     } finally {
       setGuardando(false)
     }
@@ -106,10 +110,9 @@ function AdminCupones() {
   const borrar = async () => {
     setEliminando(true)
     try {
-      await eliminarCupon(aEliminar.codigo)
+      await eliminarCupon(aEliminar.id)
       toast.success(`Cupón ${aEliminar.codigo} eliminado.`)
       setAEliminar(null)
-      recargar()
     } catch (err) {
       console.error(err)
       toast.error(mensajeFirestore(err, 'eliminar el cupón'))
@@ -187,7 +190,7 @@ function AdminCupones() {
         {cargando ? (
           <Cargando texto="Cargando cupones…" />
         ) : error ? (
-          <ErrorCarga mensaje={error} onReintentar={recargar} />
+          <ErrorCarga mensaje={error} onReintentar={reintentar} />
         ) : (
           <div className="admin-tabla">
             <Table responsive className="align-middle mb-0">
@@ -205,7 +208,7 @@ function AdminCupones() {
                 {cupones.map((c) => {
                   const vencido = cuponVencido(c)
                   return (
-                    <tr key={c.codigo}>
+                    <tr key={c.id}>
                       <td><code className="fs-6">{c.codigo}</code></td>
                       <td>{describirCupon(c)}</td>
                       <td className="text-suave">{c.minimo ? `US$ ${c.minimo}` : '—'}</td>
@@ -253,4 +256,4 @@ function AdminCupones() {
   )
 }
 
-export default AdminCupones
+export default GestionCupones

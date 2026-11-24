@@ -62,10 +62,16 @@ function NavBar() {
               </Nav.Link>
             ))}
             {esAdmin && (
-              <Nav.Link as={NavLink} to="/admin/productos" onClick={cerrar}>
-                <FaTools className="me-1" aria-hidden="true" />
-                Gestión
-              </Nav.Link>
+              <>
+                <Nav.Link as={NavLink} to="/admin/productos" onClick={cerrar}>
+                  <FaTools className="me-1" aria-hidden="true" />
+                  Gestión
+                </Nav.Link>
+                <Nav.Link as={NavLink} to="/admin/cupones" onClick={cerrar}>
+                  <FaTicketAlt className="me-1" aria-hidden="true" />
+                  Cupones
+                </Nav.Link>
+              </>
             )}
           </Nav>
 

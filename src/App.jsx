@@ -16,7 +16,7 @@ import Nosotros from './pages/Nosotros.jsx'
 import AdminProductos from './pages/admin/AdminProductos.jsx'
 import ProductoForm from './pages/admin/ProductoForm.jsx'
 import AdminUsuarios from './pages/admin/AdminUsuarios.jsx'
-import AdminCupones from './pages/admin/AdminCupones.jsx'
+import GestionCupones from './pages/admin/GestionCupones.jsx'
 import NotFound from './pages/NotFound.jsx'
 
 function App() {
@@ -93,7 +93,7 @@ function App() {
                 path="/admin/cupones"
                 element={
                   <ProtectedRoute soloAdmin>
-                    <AdminCupones />
+                    <GestionCupones />
                   </ProtectedRoute>
                 }
               />
