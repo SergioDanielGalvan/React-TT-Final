@@ -828,3 +828,14 @@ a:focus-visible, button:focus-visible, .form-control:focus-visible {
   padding: 0.6rem 0.8rem;
   background: rgba(34, 211, 238, 0.06);
 }
+
+/* Botón de ojo para ver la contraseña: mismo borde que el campo */
+.btn-ver-clave {
+  border-color: var(--borde);
+  color: var(--texto-suave);
+  min-width: 44px; /* área cómoda para tocar en el celular */
+}
+.btn-ver-clave:hover,
+.btn-ver-clave[aria-pressed='true'] {
+  color: var(--acento-a);
+}

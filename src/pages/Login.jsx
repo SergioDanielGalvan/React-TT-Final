@@ -4,6 +4,7 @@ import { Alert, Button, Form, Spinner } from 'react-bootstrap'
 import { FaSignInAlt } from 'react-icons/fa'
 import { useAuth } from '../hooks/useAuth.js'
 import Seo from '../components/Seo.jsx'
+import PasswordInput from '../components/PasswordInput.jsx'
 
 const RE_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -67,8 +68,7 @@ function Login() {
           </Form.Group>
           <Form.Group className="mb-4" controlId="password">
             <Form.Label>Contraseña</Form.Label>
-            <Form.Control
-              type="password"
+            <PasswordInput
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="current-password"

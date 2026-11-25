@@ -4,6 +4,7 @@ import { Alert, Button, Form, Spinner } from 'react-bootstrap'
 import { FaUserPlus } from 'react-icons/fa'
 import { useAuth } from '../hooks/useAuth.js'
 import Seo from '../components/Seo.jsx'
+import PasswordInput from '../components/PasswordInput.jsx'
 
 const RE_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const VACIO = { nombre: '', correo: '', password: '', repetir: '' }
@@ -57,16 +58,30 @@ function Registro() {
   const campo = (name, label, type, autoComplete, placeholder) => (
     <Form.Group className="mb-3" controlId={name}>
       <Form.Label>{label}</Form.Label>
-      <Form.Control
-        name={name}
-        type={type}
-        value={form[name]}
-        onChange={handleChange}
-        isInvalid={!!errores[name]}
-        autoComplete={autoComplete}
-        placeholder={placeholder}
-      />
-      <Form.Control.Feedback type="invalid">{errores[name]}</Form.Control.Feedback>
+      {type === 'password' ? (
+        // Contraseña con botón para mostrarla u ocultarla
+        <PasswordInput
+          name={name}
+          value={form[name]}
+          onChange={handleChange}
+          error={errores[name]}
+          autoComplete={autoComplete}
+          placeholder={placeholder}
+        />
+      ) : (
+        <>
+          <Form.Control
+            name={name}
+            type={type}
+            value={form[name]}
+            onChange={handleChange}
+            isInvalid={!!errores[name]}
+            autoComplete={autoComplete}
+            placeholder={placeholder}
+          />
+          <Form.Control.Feedback type="invalid">{errores[name]}</Form.Control.Feedback>
+        </>
+      )}
     </Form.Group>
   )
 
