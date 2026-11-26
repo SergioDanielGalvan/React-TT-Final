@@ -9,8 +9,8 @@ import Seo from '../../components/Seo.jsx'
 import { crearCupon, eliminarCupon, escucharCupones, normalizarCodigo } from '../../services/cupones.js'
 import { mensajeFirestore } from '../../services/productos.js'
 import { TIPOS_CUPON, cuponVencido, describirCupon } from '../../utils/precios.js'
+import { CATEGORIAS } from '../../data/categorias.js'
 
-const CATEGORIAS = ['Placas Madre', 'Tarjetas de Video', 'Gabinetes']
 const VACIO = { codigo: '', tipo: 'porcentaje', valor: '', categoria: CATEGORIAS[0], minimo: '', vence: '' }
 const hoyISO = () => new Date().toLocaleDateString('en-CA') // AAAA-MM-DD en hora local
 

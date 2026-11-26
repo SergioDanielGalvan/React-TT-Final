@@ -13,8 +13,8 @@ import {
   obtenerProducto,
 } from '../../services/productos.js'
 import { IMGBB_KEY, TAMANO_MAXIMO_MB, subirImagen, validarImagen } from '../../utils/imgbb.js'
+import { CATEGORIAS } from '../../data/categorias.js'
 
-const CATEGORIAS = ['Placas Madre', 'Tarjetas de Video', 'Gabinetes']
 
 const FORM_VACIO = {
   titulo: '',
