@@ -40,42 +40,45 @@ function NavBar() {
   }
 
   return (
-    <Navbar expand="lg" expanded={abierto} onToggle={setAbierto} className="mg-nav" aria-label="Navegación principal">
-      <Container>
+    <Navbar expand="xl" expanded={abierto} onToggle={setAbierto} className="mg-nav" aria-label="Navegación principal">
+      {/* Hasta 1400px la barra usa todo el ancho, para que entre en una línea */}
+      <Container fluid="xxl">
         <Navbar.Brand as={Link} to="/" className="marca d-flex align-items-center gap-2" onClick={cerrar}>
           <img src="/imagenes/logo-mg.svg" alt="" width="36" height="26" />
           <span>Mundo Gaming</span>
         </Navbar.Brand>
 
-        <div className="d-flex align-items-center gap-3 order-lg-last">
+        <div className="d-flex align-items-center gap-3 order-xl-last">
           <CartWidget onClick={cerrar} />
           <Navbar.Toggle aria-controls="menuPrincipal" aria-label={abierto ? 'Cerrar menú' : 'Abrir menú'} />
         </div>
 
         <Navbar.Collapse id="menuPrincipal">
-          <Nav className="me-auto mb-2 mb-lg-0">
+          <Nav className="me-auto mb-2 mb-xl-0">
             {SECCIONES.map(({ to, texto, icono: Icono, end }) => (
               // NavLink agrega la clase "active" a la sección actual
               <Nav.Link as={NavLink} key={to} to={to} end={end} onClick={cerrar}>
-                <Icono className="me-1 d-lg-none" aria-hidden="true" />
+                <Icono className="me-1 d-xl-none" aria-hidden="true" />
                 {texto}
               </Nav.Link>
             ))}
             {esAdmin && (
               <>
-                <Nav.Link as={NavLink} to="/admin/productos" onClick={cerrar}>
+                {/* Entre 1200 y 1400px solo el ícono (con tooltip); el texto se ve
+                    en el menú hamburguesa y en pantallas grandes. */}
+                <Nav.Link as={NavLink} to="/admin/productos" onClick={cerrar} title="Gestión" aria-label="Gestión">
                   <FaTools className="me-1" aria-hidden="true" />
-                  Gestión
+                  <span className="d-xl-none d-xxl-inline">Gestión</span>
                 </Nav.Link>
-                <Nav.Link as={NavLink} to="/admin/cupones" onClick={cerrar}>
+                <Nav.Link as={NavLink} to="/admin/cupones" onClick={cerrar} title="Cupones" aria-label="Cupones">
                   <FaTicketAlt className="me-1" aria-hidden="true" />
-                  Cupones
+                  <span className="d-xl-none d-xxl-inline">Cupones</span>
                 </Nav.Link>
               </>
             )}
           </Nav>
 
-          <div className="d-flex flex-wrap align-items-center gap-3 me-lg-3">
+          <div className="d-flex flex-wrap flex-xl-nowrap align-items-center gap-3 me-xl-3">
             <DolarWidget />
             <ThemeToggle />
             {usuario ? (
@@ -83,9 +86,10 @@ function NavBar() {
                 align="end"
                 id="menuUsuario"
                 title={
-                  <span>
-                    <FaUserCircle className="me-1" aria-hidden="true" />
-                    {usuario.nombre}
+                  <span className="usuario-menu" title={usuario.nombre}>
+                    <FaUserCircle className="me-1 flex-shrink-0" aria-hidden="true" />
+                    {/* nombres largos se cortan con "…" para que la barra no se desarme */}
+                    <span className="usuario-menu__nombre">{usuario.nombre}</span>
                     {esAdmin && <span className="badge text-bg-info ms-1">admin</span>}
                   </span>
                 }

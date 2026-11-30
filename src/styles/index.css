@@ -665,7 +665,9 @@ a:focus-visible, button:focus-visible, .form-control:focus-visible {
 }
 
 /* ---------- Media queries ---------- */
-@media (max-width: 991.98px) {
+/* La barra pasa a menú hamburguesa por debajo de 1200px (expand="xl"):
+   con los links de admin y el nombre del usuario no entra en una línea. */
+@media (max-width: 1199.98px) {
   .mg-nav .nav-link.active::after { left: 0; right: auto; width: 24px; }
   .mg-nav .navbar-collapse { padding-bottom: 1rem; }
 }
@@ -838,4 +840,22 @@ a:focus-visible, button:focus-visible, .form-control:focus-visible {
 .btn-ver-clave:hover,
 .btn-ver-clave[aria-pressed='true'] {
   color: var(--acento-a);
+}
+
+/* Los links de la barra nunca se parten en dos renglones */
+.mg-nav .nav-link { white-space: nowrap; }
+
+/* Nombre del usuario en la barra: una sola línea, con "…" si es largo */
+.usuario-menu {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  vertical-align: middle;
+}
+.usuario-menu__nombre {
+  display: inline-block;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
