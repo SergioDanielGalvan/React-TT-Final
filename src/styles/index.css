@@ -419,7 +419,11 @@ a:hover { color: var(--acento-b); }
 .carrito-fila img {
   width: 72px; height: 72px;
   border-radius: 10px;
-  object-fit: cover;
+  /* fondo blanco como las fotos de producto: los PNG transparentes no quedan
+     sobre el fondo oscuro, y contain muestra la foto entera sin recortar */
+  object-fit: contain;
+  background: #fff;
+  padding: 4px;
 }
 .carrito-fila__titulo { font-weight: 600; color: var(--texto); text-decoration: none; }
 .carrito-fila__titulo:hover { color: var(--acento-a); }
@@ -720,7 +724,8 @@ a:focus-visible, button:focus-visible, .form-control:focus-visible {
   border-radius: 12px;
   border: 1px solid var(--borde);
   object-fit: contain;
-  background: var(--superficie-2);
+  background: #fff;
+  padding: 6px;
 }
 
 /* ---------- Panel de administración ---------- */
@@ -748,7 +753,9 @@ a:focus-visible, button:focus-visible, .form-control:focus-visible {
 .admin-miniatura {
   width: 48px; height: 48px;
   border-radius: 8px;
-  object-fit: cover;
+  object-fit: contain; /* foto entera, sin recortar */
+  background: #fff;    /* igual que las cards, también para PNG transparentes */
+  padding: 3px;
   flex-shrink: 0;
 }
 .admin-imagen {
