@@ -6,6 +6,7 @@ import {
   FaEnvelope,
   FaHome,
   FaInfoCircle,
+  FaReceipt,
   FaSignInAlt,
   FaSignOutAlt,
   FaTicketAlt,
@@ -104,6 +105,9 @@ function NavBar() {
                     </NavDropdown.Item>
                     <NavDropdown.Item as={Link} to="/admin/cupones" onClick={cerrar}>
                       <FaTicketAlt className="me-2" aria-hidden="true" /> Gestión de cupones
+                    </NavDropdown.Item>
+                    <NavDropdown.Item as={Link} to="/admin/ordenes" onClick={cerrar}>
+                      <FaReceipt className="me-2" aria-hidden="true" /> Órdenes
                     </NavDropdown.Item>
                     <NavDropdown.Item as={Link} to="/admin/usuarios" onClick={cerrar}>
                       <FaUsers className="me-2" aria-hidden="true" /> Gestión de usuarios

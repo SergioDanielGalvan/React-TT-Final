@@ -4,6 +4,7 @@ import { Badge, Button, Card } from 'react-bootstrap'
 import { FaUserCircle, FaSignOutAlt, FaTools, FaShoppingCart, FaUserTimes, FaUsers } from 'react-icons/fa'
 import { toast } from 'react-toastify'
 import ConfirmModal from '../components/ConfirmModal.jsx'
+import MisCompras from '../components/MisCompras.jsx'
 import { useAuth } from '../hooks/useAuth.js'
 import { useCart } from '../hooks/useCart.js'
 import Seo from '../components/Seo.jsx'
@@ -37,11 +38,11 @@ function Perfil() {
   return (
     <section className="seccion">
       <Seo titulo="Mi perfil" noIndex />
-      <div className="container" style={{ maxWidth: 560 }}>
+      <div className="container" style={{ maxWidth: 900 }}>
         <span className="seccion__eyebrow">Mi cuenta</span>
         <h1 className="seccion__titulo">Perfil</h1>
 
-        <Card className="mg-card-perfil mt-3">
+        <Card className="mg-card-perfil mt-3 mx-auto" style={{ maxWidth: 560 }}>
           <Card.Body className="text-center p-4">
             <FaUserCircle className="perfil__avatar mb-2" aria-hidden="true" />
             <h2 className="h4 mb-1">{usuario.nombre}</h2>
@@ -72,6 +73,9 @@ function Perfil() {
             </div>
           </Card.Body>
         </Card>
+
+        {/* Historial de compras guardado en Firestore (colección "ordenes") */}
+        <MisCompras uid={usuario.uid} />
 
         <div className="text-center mt-4">
           <Button variant="link" className="text-danger small" onClick={() => setConfirmarBaja(true)}>

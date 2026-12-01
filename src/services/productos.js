@@ -91,14 +91,19 @@ export async function eliminarProducto(id) {
 }
 
 /**
- * Compra: descuenta el stock de cada producto en una transacción.
- * Si algún producto no tiene stock suficiente, no se descuenta nada y
- * se informa cuál falló (validación cantidad ≤ stock del lado de la base).
+ * Compra: en UNA transacción valida el stock (cantidad ≤ stock), lo descuenta
+ * y guarda la orden en la colección "ordenes". Si algo falla no se hace nada:
+ * nunca queda una orden sin descontar stock ni stock descontado sin orden.
+ * Devuelve el ID de la orden.
  */
-export async function descontarStock(items) {
+export async function registrarCompra(items, datos) {
+  const ordenRef = doc(collection(db, 'ordenes')) // ID automático, como addDoc
+
   await runTransaction(db, async (tx) => {
     const refs = items.map((item) => doc(db, COLECCION, item.id))
     const snaps = await Promise.all(refs.map((ref) => tx.get(ref)))
+
+    // 1) Validación: cantidad ≤ stock
     snaps.forEach((snap, i) => {
       const item = items[i]
       if (!snap.exists()) throw new Error(`"${item.titulo}" ya no está disponible.`)
@@ -111,11 +116,23 @@ export async function descontarStock(items) {
         )
       }
     })
+
+    // 2) Descuento de stock
     snaps.forEach((snap, i) => {
       const stock = snap.data().stock
       if (typeof stock === 'number') tx.update(refs[i], { stock: stock - items[i].cantidad })
     })
+
+    // 3) La orden (con el precio de cada producto al momento de la compra)
+    tx.set(ordenRef, {
+      ...datos,
+      items: items.map(({ id, titulo, categoria, precio, cantidad }) => ({ id, titulo, categoria, precio, cantidad })),
+      fecha: serverTimestamp(),
+      estado: 'confirmada',
+    })
   })
+
+  return ordenRef.id
 }
 
 /**

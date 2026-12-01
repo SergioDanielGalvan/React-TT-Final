@@ -6,7 +6,8 @@ import Seo from '../components/Seo.jsx'
 import { useAuth } from '../hooks/useAuth.js'
 import { useCart } from '../hooks/useCart.js'
 import { formatearPrecio } from '../utils/formato.js'
-import { descontarStock } from '../services/productos.js'
+import { registrarCompra } from '../services/productos.js'
+import { numeroOrden } from '../services/ordenes.js'
 
 /** Ruta protegida: confirma la compra (simulada) del usuario logueado. */
 function Checkout() {
@@ -20,10 +21,19 @@ function Checkout() {
     setProcesando(true)
     setError('')
     try {
-      // Valida cantidad ≤ stock en Firestore y descuenta las unidades.
-      await descontarStock(cart)
+      // Valida cantidad ≤ stock, descuenta las unidades y guarda la orden en Firestore.
+      const id = await registrarCompra(cart, {
+        uid: usuario.uid,
+        nombre: usuario.nombre,
+        correo: usuario.correo,
+        unidades: totalQuantity,
+        subtotal: totalPrice,
+        descuento,
+        cupon: descuento > 0 ? cupon.codigo : null,
+        total: totalFinal,
+      })
       setOrden({
-        numero: `MG-${Date.now().toString().slice(-6)}`,
+        numero: numeroOrden(id),
         total: totalFinal,
         unidades: totalQuantity,
         cupon: descuento > 0 ? cupon.codigo : null,
@@ -49,9 +59,14 @@ function Checkout() {
               {orden.cupon && <> · cupón {orden.cupon}</>}
             </p>
             <p className="text-suave">Te enviamos el detalle a {usuario.correo} (simulado).</p>
-            <Link to="/productos" className="btn btn-acento">
-              Volver a la tienda
-            </Link>
+            <div className="d-flex flex-wrap justify-content-center gap-2">
+              <Link to="/productos" className="btn btn-acento">
+                Volver a la tienda
+              </Link>
+              <Link to="/perfil" className="btn btn-borde">
+                Ver mis compras
+              </Link>
+            </div>
           </div>
         </div>
       </section>

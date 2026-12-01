@@ -66,6 +66,7 @@ por el código del sitio). La sesión se mantiene al recargar con `onAuthStateCh
 |-----------|-----------|--------|
 | `productos` | ID legible (ej. `gpu-rtx3090ti`) | `titulo`, `categoria`, `precio`, `stock`, `oferta` (bool), `precioOferta`, `imagen`, `specs` (array), `url`, `destacado`, `creado` |
 | `cupones` | ID automático (`addDoc`) | `codigo`, `tipo` (`porcentaje` / `monto` / `categoria`), `valor`, `categoria`, `minimo`, `vence` (`AAAA-MM-DD`), `activo`, `creado` |
+| `ordenes` | ID automático | `uid`, `nombre`, `correo`, `items` (array: `id`, `titulo`, `categoria`, `precio`, `cantidad`), `unidades`, `subtotal`, `descuento`, `cupon`, `total`, `fecha`, `estado` |
 | `equipo` | ID legible (ej. `sergio`) | `nombre`, `rol`, `avatar`, `github`, `orden` |
 | `usuarios` | UID de Authentication | `nombre`, `correo`, `rol` (`cliente` o `admin`), `creado` |
 
@@ -94,6 +95,12 @@ service cloud.firestore {
       allow read: if true;                        // el carrito busca el cupón por su código
       allow create, update, delete: if esAdmin();
     }
+    match /ordenes/{id} {
+      // cada cliente crea sus órdenes a su nombre; ve las suyas y el admin todas
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+      allow read: if request.auth != null && (resource.data.uid == request.auth.uid || esAdmin());
+      allow update, delete: if esAdmin();
+    }
     match /equipo/{id} {
       allow read: if true;
       allow write: if esAdmin();
@@ -113,6 +120,7 @@ service cloud.firestore {
 
 - Cualquiera puede **ver** el catálogo; solo un **admin** puede crear, editar o borrar productos.
 - Al comprar, un usuario logueado solo puede **bajar el campo `stock`** de un producto (nunca subirlo ni tocar otro campo).
+- Cada compra guarda una **orden** a nombre de quien compra: el cliente solo puede leer las suyas y el admin, todas.
 - Los cupones se pueden **leer** (el carrito valida el código), pero solo el admin los crea o borra.
 - Nadie puede registrarse como admin ni cambiarse el rol a sí mismo.
 - Un **admin** puede ver todos los usuarios, cambiarles el rol y borrar sus datos (no los propios).
@@ -195,6 +203,7 @@ Las credenciales de prueba (admin y cliente) se entregan aparte; no están en el
 | **Carrito con Context API** (agregar, eliminar, vaciar, cupón) | `context/CartProvider.jsx` + hook `useCart`. Se agrega **desde la card** (botón del carrito) o desde el detalle con cantidad; se elimina o vacía en `/carrito`. Un carrito por usuario en `localStorage` |
 | **Autenticación** con Firebase (login y registro) | `context/AuthProvider.jsx`, `pages/Login.jsx`, `pages/Registro.jsx` |
 | **Rutas protegidas** | `components/ProtectedRoute.jsx`: `/checkout` y `/perfil` piden sesión; `/admin/*` pide rol admin (si no, 403) |
+| **Compras guardadas** | Al confirmar, `registrarCompra()` (`services/productos.js`) valida y descuenta el stock y guarda la orden en `ordenes`, todo en **una transacción**. El cliente ve su historial en **Mi perfil → Mis compras**; el admin, todas en **Gestión → Órdenes** |
 | **Gestión de usuarios** (admin) | `pages/admin/AdminUsuarios.jsx`: listado, cambio de rol y baja |
 | **Modal de confirmación** | `components/ConfirmModal.jsx` (React-Bootstrap): eliminar producto, cupón o usuario, y vaciar carrito |
 | **React-Bootstrap** | `ItemList` con `Row`/`Col`, `Navbar`, `Modal`, `Form`, `Table`, `Pagination`, `Card`, `Spinner`, `Alert` |
@@ -228,6 +237,7 @@ src/
   services/usuarios.js      gestión de usuarios (rol y baja)
   services/cupones.js       cupones (crear, listar, buscar por código, eliminar)
   services/equipo.js        equipo de la página Nosotros
+  services/ordenes.js       órdenes de compra (mis compras / todas)
   context/                  CartContext/CartProvider, AuthContext/AuthProvider
   hooks/                    useCart, useAuth, useProductos, useDolar
   components/
@@ -236,7 +246,7 @@ src/
     Item, ItemList, ItemDetail, ItemCount, CartWidget, ConfirmModal, Estado, Seo, ProtectedRoute, ...
   pages/                    Home, ItemListContainer, ItemDetailContainer, Cart, Checkout,
                             Login, Registro, Perfil, Nosotros, Contacto, NotFound
-  pages/admin/              AdminProductos, ProductoForm, GestionCupones, AdminUsuarios
+  pages/admin/              AdminProductos, ProductoForm, GestionCupones, AdminOrdenes, AdminUsuarios
   data/                     reseñas y marcas (JSON)
   utils/                    formato, precios.js (ofertas y cupones), imgbb.js (subida de imágenes)
   styles/index.css          tema Mundo Gaming sobre Bootstrap 5
