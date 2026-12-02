@@ -8,6 +8,7 @@ import { useCart } from '../hooks/useCart.js'
 import { formatearPrecio } from '../utils/formato.js'
 import { registrarCompra } from '../services/productos.js'
 import { numeroOrden } from '../services/ordenes.js'
+import { mensajeFirestore, registrarCompra } from '../services/productos.js'
 
 /** Ruta protegida: confirma la compra (simulada) del usuario logueado. */
 function Checkout() {
@@ -40,8 +41,9 @@ function Checkout() {
       })
       clearCart()
     } catch (err) {
-      console.error(err)
-      setError(err.code ? 'No se pudo confirmar la compra. Revisá tu conexión e intentá de nuevo.' : err.message)
+      console.error(err) // el detalle técnico queda en la consola (F12)
+      // Errores nuestros (sin stock) ya traen el texto; los de Firestore traen err.code
+      setError(err.code ? mensajeFirestore(err, 'confirmar la compra') : err.message)
     } finally {
       setProcesando(false)
     }

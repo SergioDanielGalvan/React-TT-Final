@@ -37,15 +37,22 @@ function aDocumento(producto) {
   return datos
 }
 
-/** Traduce los errores de Firestore a mensajes para el usuario. */
+/** Traduce los errores de Firestore (err.code) a mensajes para el usuario. */
 export function mensajeFirestore(err, accion = 'completar la operación') {
   switch (err?.code) {
     case 'permission-denied':
-      return `No tenés permisos para ${accion}. Solo los administradores pueden modificar el catálogo.`
+      return `No tenés permisos para ${accion}.`
+    case 'unauthenticated':
+      return 'Tu sesión venció. Volvé a ingresar e intentá de nuevo.'
     case 'unavailable':
+    case 'deadline-exceeded':
       return 'No hay conexión con la base de datos. Revisá tu conexión a internet.'
+    case 'aborted':
+      return `Otro usuario modificó los mismos datos al mismo tiempo. Intentá ${accion} de nuevo.`
+    case 'resource-exhausted':
+      return 'El servicio está saturado en este momento. Probá en unos minutos.'
     case 'not-found':
-      return 'El producto ya no existe.'
+      return 'El dato que buscás ya no existe.'
     default:
       return `No se pudo ${accion}. Intentá de nuevo.`
   }
