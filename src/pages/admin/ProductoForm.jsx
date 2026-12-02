@@ -112,7 +112,7 @@ function FormularioProducto({ id }) {
       .then((p) => activo && setOriginal(p))
       .catch((err) => {
         console.error(err)
-        if (activo) setErrorCarga('No se pudo cargar el producto.')
+        if (activo) setErrorCarga(mensajeFirestore(err, 'cargar el producto'))
       })
       .finally(() => activo && setCargando(false))
     return () => {

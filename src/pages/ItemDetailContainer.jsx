@@ -4,7 +4,7 @@ import { FaSearch } from 'react-icons/fa'
 import ItemDetail from '../components/ItemDetail.jsx'
 import { Cargando, ErrorCarga } from '../components/Estado.jsx'
 import Seo from '../components/Seo.jsx'
-import { obtenerProducto } from '../services/productos.js'
+import { mensajeFirestore, obtenerProducto } from '../services/productos.js'
 
 /** Lee :id de la URL, busca ese producto en Firestore y muestra <ItemDetail />. */
 function ItemDetailContainer() {
@@ -25,7 +25,7 @@ function ItemDetailContainer() {
       })
       .catch((err) => {
         console.error(err)
-        if (activo) setError('No se pudo cargar el producto.')
+        if (activo) setError(mensajeFirestore(err, 'cargar el producto'))
       })
       .finally(() => {
         if (activo) setCargando(false)

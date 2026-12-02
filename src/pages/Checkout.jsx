@@ -6,7 +6,6 @@ import Seo from '../components/Seo.jsx'
 import { useAuth } from '../hooks/useAuth.js'
 import { useCart } from '../hooks/useCart.js'
 import { formatearPrecio } from '../utils/formato.js'
-import { registrarCompra } from '../services/productos.js'
 import { numeroOrden } from '../services/ordenes.js'
 import { mensajeFirestore, registrarCompra } from '../services/productos.js'
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { obtenerProductos } from '../services/productos.js'
+import { mensajeFirestore, obtenerProductos } from '../services/productos.js'
 
 /**
  * Trae el catálogo desde Firestore (con { soloOfertas: true }, solo las ofertas).
@@ -22,7 +22,7 @@ export function useProductos({ soloOfertas = false } = {}) {
       })
       .catch((err) => {
         console.error(err)
-        if (activo) setError('No se pudieron cargar los productos.')
+        if (activo) setError(mensajeFirestore(err, 'cargar los productos'))
       })
       .finally(() => {
         if (activo) setCargando(false)

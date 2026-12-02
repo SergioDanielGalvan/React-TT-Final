@@ -37,7 +37,7 @@ function AdminUsuarios() {
       })
       .catch((err) => {
         console.error(err)
-        if (activo) setError('No se pudieron cargar los usuarios.')
+        if (activo) setError(mensajeFirestore(err, 'ver los usuarios'))
       })
       .finally(() => activo && setCargando(false))
     return () => {

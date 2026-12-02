@@ -28,7 +28,7 @@ function Nosotros() {
       })
       .catch((err) => {
         console.error(err)
-        if (activo) setError('No se pudo cargar el equipo.')
+        if (activo) setError(mensajeFirestore(err, 'cargar el equipo'))
       })
       .finally(() => activo && setCargando(false))
     return () => {

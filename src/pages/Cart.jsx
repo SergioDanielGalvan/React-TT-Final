@@ -10,6 +10,7 @@ import { useCart } from '../hooks/useCart.js'
 import { formatearPrecio } from '../utils/formato.js'
 import { calcularDescuento, describirCupon } from '../utils/precios.js'
 import { buscarCupon } from '../services/cupones.js'
+import { mensajeFirestore } from '../services/productos.js'
 
 /** Caja "¿Tenés un cupón?": valida el código contra Firestore y lo aplica. */
 function CuponBox() {
@@ -39,7 +40,7 @@ function CuponBox() {
       }
     } catch (err) {
       console.error(err)
-      setError('No se pudo validar el cupón. Revisá tu conexión.')
+      setError(mensajeFirestore(err, 'validar el cupón'))
     } finally {
       setBuscando(false)
     }
